@@ -1,28 +1,33 @@
-# 1. Listar vehículos al inicio (debería devolver [])
+# 1. Listar vehículos al inicio (debería devolver 200 y [])
 curl.exe -s -i "http://localhost:8080/api/vehiculos"
 
-# 2. Crear vehículo 1: Seat Panda 4x4 (201 Created)
-curl.exe -s -i -X POST "http://localhost:8080/api/vehiculos" -H "Content-Type: application/json" -d "{\"matricula\":\"1111AAA\",\"modelo\":\"Seat Panda 4x4\",\"fechaMatriculacion\":\"1983-06-10\"}"
+# 2. Crear vehículo 1: Seat Panda 4x4 (debería devolver 201 Created, id = 1)
+'{"matricula":"1111AAA","modelo":"Seat Panda 4x4","fechaMatriculacion":"1983-06-10"}' | Set-Content -NoNewline -Encoding utf8 body.json
+curl.exe -s -i -X POST "http://localhost:8080/api/vehiculos" -H "Content-Type: application/json" -d "@body.json"
 
-# 3. Crear vehículo 2: DeLorean DMC-12 (201 Created)
-curl.exe -s -i -X POST "http://localhost:8080/api/vehiculos" -H "Content-Type: application/json" -d "{\"matricula\":\"8888MPH\",\"modelo\":\"DeLorean DMC-12\",\"fechaMatriculacion\":\"1981-10-21\"}"
+# 3. Crear vehículo 2: DeLorean DMC-12 (debería devolver 201 Created, id = 2)
+'{"matricula":"8888MPH","modelo":"DeLorean DMC-12","fechaMatriculacion":"1981-10-21"}' | Set-Content -NoNewline -Encoding utf8 body.json
+curl.exe -s -i -X POST "http://localhost:8080/api/vehiculos" -H "Content-Type: application/json" -d "@body.json"
 
-# 4. Listar todos los vehículos (200 OK)
+# 4. Listar todos los vehículos creados (200 OK)
 curl.exe -s -i "http://localhost:8080/api/vehiculos"
 
-# 5. Crear avería para el DeLorean (ID 2) -> entra en PENDIENTE con fechas automáticas (201 Created)
-curl.exe -s -i -X POST "http://localhost:8080/api/averias" -H "Content-Type: application/json" -d "{\"descripcion\":\"Fallo en el condensador de fluzo\",\"vehiculo\":{\"id\":2}}"
+# 5. Crear avería para el DeLorean (ID 2) -> entra en PENDIENTE con fechas automáticas (201 Created, avería id = 1)
+'{"descripcion":"Fallo en el condensador de fluzo","vehiculo":{"id":2}}' | Set-Content -NoNewline -Encoding utf8 body.json
+curl.exe -s -i -X POST "http://localhost:8080/api/averias" -H "Content-Type: application/json" -d "@body.json"
 
-# 6. Intentar borrar el DeLorean con la avería activa -> debe devolver 409 Conflict
+# 6. Intentar borrar el DeLorean (ID 2) teniendo la avería activa -> debe devolver 409 Conflict
 curl.exe -s -i -X DELETE "http://localhost:8080/api/vehiculos/2"
 
-# 7. Pasar la avería (ID 1) a EN_REPARACION (200 OK; mira cómo cambia fechaUltimaActualizacion)
-curl.exe -s -i -X PUT "http://localhost:8080/api/averias/1" -H "Content-Type: application/json" -d "{\"estado\":\"EN_REPARACION\"}"
+# 7. Pasar la avería (ID 1) a EN_REPARACION (200 OK; fíjate cómo cambia fechaUltimaActualizacion)
+'{"estado":"EN_REPARACION"}' | Set-Content -NoNewline -Encoding utf8 body.json
+curl.exe -s -i -X PUT "http://localhost:8080/api/averias/1" -H "Content-Type: application/json" -d "@body.json"
 
-# 8. Marcar la avería (ID 1) como TERMINADO (200 OK)
-curl.exe -s -i -X PUT "http://localhost:8080/api/averias/1" -H "Content-Type: application/json" -d "{\"estado\":\"TERMINADO\"}"
+# 8. Marcar la avería (ID 1) como TERMINADO (200 OK; vuelve a cambiar fechaUltimaActualizacion)
+'{"estado":"TERMINADO"}' | Set-Content -NoNewline -Encoding utf8 body.json
+curl.exe -s -i -X PUT "http://localhost:8080/api/averias/1" -H "Content-Type: application/json" -d "@body.json"
 
-# 9. Borrar el DeLorean ya sin averías activas -> debe devolver 204 No Content
+# 9. Borrar el DeLorean (ID 2) ya sin averías activas -> debe devolver 204 No Content
 curl.exe -s -i -X DELETE "http://localhost:8080/api/vehiculos/2"
 
 # 10. Consultar un vehículo inexistente -> debe devolver 404 Not Found
